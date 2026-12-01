@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Karada Track · PLN UP3 Ciputat</title>
+<meta name="description" content="Catat hasil timbangan OMRON HBF-375 tiap minggu. Data pribadi, hanya untuk Anda.">
+<meta name="theme-color" content="#14213D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Karada">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+  // Alamat aplikasi Apps Script. Ganti di sini bila deployment berubah.
+  var APP_URL = "https://script.google.com/a/~/macros/s/AKfycbw-AeFwj6_griEennxZ_ByTNRuTEHvECm-dX4LGsDlX-Mvzn5I9JQjWOxAjoqooEPg/exec";
+  // Dibuka dari ikon aplikasi yang sudah terpasang: langsung masuk.
+  var installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (installed || /[?&]go=1/.test(location.search)) location.replace(APP_URL);
+</script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#14213D;color:#fff;
+       display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:400px;text-align:center}
+  .logo{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  h1{font-size:26px;margin:18px 0 4px}
+  .sub{color:#BFD8F2;margin:0 0 28px;font-size:15px}
+  .btn{display:block;width:100%;padding:15px;border-radius:14px;font-size:16px;font-weight:700;
+       text-decoration:none;border:0;cursor:pointer;margin-bottom:12px}
+  .primary{background:#2BB8FF;color:#0b1830}
+  .ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+  .hint{font-size:13px;color:#BFD8F2;line-height:1.55;margin-top:18px;text-align:left;
+        background:rgba(255,255,255,.06);padding:14px 16px;border-radius:12px;display:none}
+  .hint b{color:#fff}
+  .foot{margin-top:26px;font-size:12px;color:#7f93ad}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="logo" src="icons/icon-192.png" alt="Logo Karada Track">
+  <h1>Karada Track</h1>
+  <p class="sub">PLN UP3 Ciputat · catatan timbangan mingguan</p>
+
+  <a class="btn primary" id="open" href="#">Buka Karada Track</a>
+  <button class="btn ghost" id="install" hidden>Pasang sebagai aplikasi</button>
+
+  <div class="hint" id="hint-ios">
+    <b>Pasang di iPhone:</b> buka halaman ini di <b>Safari</b>, ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas), lalu pilih <b>Tambahkan ke Layar Utama</b>.
+  </div>
+  <div class="hint" id="hint-other">
+    <b>Pasang di HP/laptop:</b> buka menu Chrome (titik tiga), lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.
+  </div>
+
+  <p class="foot">Data Anda tetap tersimpan aman di sistem Karada Track.<br>Hanya Anda dan admin yang dapat melihatnya.</p>
+</main>
+<script>
+  document.getElementById('open').href = APP_URL;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  var deferred = null, btn = document.getElementById('install');
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e; btn.hidden = false;
+    document.getElementById('hint-other').style.display = 'none';
+  });
+  btn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; btn.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function () { btn.hidden = true; });
+
+  if (!installed) {
+    if (isIOS) document.getElementById('hint-ios').style.display = 'block';
+    else setTimeout(function () { if (!deferred) document.getElementById('hint-other').style.display = 'block'; }, 1500);
+  }
+</script>
+</body>
+</html>
